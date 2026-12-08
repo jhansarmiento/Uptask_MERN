@@ -4,6 +4,7 @@ import { ProjectController } from '../controllers/ProjectController.js'
 import { TaskController } from '../controllers/TaskController.js'
 import { handleInputErrors } from '../middleware/validation.js'
 import { checkProjectExists } from '../middleware/project.js'
+import { checkTaskExists } from '../middleware/task.js'
 
 const router: Router = Router()
 
@@ -38,7 +39,7 @@ router.delete('/:id',
     ProjectController.deleteProject
 )
 
-// Task routes
+// Routes for Tasks
 router.param('projectId', checkProjectExists)
 
 router.post('/:projectId/tasks',
@@ -58,6 +59,8 @@ router.get('/:projectId/tasks/:taskId',
     TaskController.getTaskById
 )
 
+router.param('taskId', checkTaskExists)
+
 router.put('/:projectId/tasks/:taskId',
     param('taskId').isMongoId().withMessage('Invalid task ID'),
     body('name').optional().notEmpty().withMessage('Task name cannot be empty'),
@@ -70,5 +73,12 @@ router.delete('/:projectId/tasks/:taskId',
     param('taskId').isMongoId().withMessage('Invalid task ID'),
     handleInputErrors,
     TaskController.deleteTask
+)
+
+router.post('/:projectId/tasks/:taskId/status',
+    param('taskId').isMongoId().withMessage('Invalid task ID'),
+    body('status').notEmpty().withMessage('Status is required'),
+    handleInputErrors,
+    TaskController.updateTaskStatus
 )
 export default router

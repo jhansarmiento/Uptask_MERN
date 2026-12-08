@@ -5,6 +5,7 @@ export class TaskController {
 
     static createTask = async (req: Request, res: Response) => {
         try {
+
             const task = new Task(req.body)
             task.project = req.project._id
             req.project.tasks.push(task._id)
@@ -17,8 +18,10 @@ export class TaskController {
 
     static getTasksByProject = async (req: Request, res: Response) => {
         try {
+
             const tasks = await Task.find({ project: req.project._id}).populate('project')
             res.json(tasks)
+
         } catch (error) {
             res.status(500).send('Error fetching tasks')
         }
@@ -26,15 +29,12 @@ export class TaskController {
 
     static getTaskById = async (req: Request, res: Response) => {
         try {
-            const { taskId } = req.params
-            const task = await Task.findById(taskId).populate('project')
-            if (!task) {
-                return res.status(404).json({ msg: 'Task not found' })
-            }
-            if (task.project._id.toString() !== req.project._id.toString()) {
+
+            if (req.task.project._id.toString() !== req.project._id.toString()) {
                 return res.status(400).json({ msg: 'Task does not belong to the specified project' })
             }
-            res.json(task)
+            res.json(req.task)
+
         } catch (error) {
             res.status(500).send('Error fetching task')
         }
@@ -42,19 +42,16 @@ export class TaskController {
 
     static updateTask = async (req: Request, res: Response) => {
         try {
-            const { taskId } = req.params
-            const task = await Task.findById(taskId)
-            if (!task) {
-                return res.status(404).json({ msg: 'Task not found' })
-            }
-            if (task.project._id.toString() !== req.project._id.toString()) {
+
+            if (req.task.project._id.toString() !== req.project._id.toString()) {
                 return res.status(400).json({ msg: 'Task does not belong to the specified project' })
             }
-            task.name = req.body.name
-            task.description = req.body.description
+            req.task.name = req.body.name
+            req.task.description = req.body.description
 
-            await task.save()
+            await req.task.save()
             res.send('Task updated successfully')
+
         } catch (error) {
             res.status(500).send('Error updating task')
         }
@@ -62,22 +59,35 @@ export class TaskController {
 
     static deleteTask = async (req: Request, res: Response) => {
         try {
-            const { taskId } = req.params
-            const task = await Task.findById(taskId)
-            if (!task) {
-                return res.status(404).json({ msg: 'Task not found' })
-            }
 
-            if (task.project._id.toString() !== req.project._id.toString()) {
+            if (req.task.project._id.toString() !== req.project._id.toString()) {
                 return res.status(400).json({ msg: 'Task does not belong to the specified project' })
             }
 
-            req.project.tasks = req.project.tasks.filter( task => task.toString() !== taskId)
-            await Promise.allSettled([task.deleteOne(), req.project.save()])
+            req.project.tasks = req.project.tasks.filter( task => task.toString() !== req.task._id.toString())
+            await Promise.allSettled([req.task.deleteOne(), req.project.save()])
 
             res.send('Task deleted successfully')
+            
         } catch (error) {
             res.status(500).send('Error deleting task')
+        }
+    }
+
+    static updateTaskStatus = async (req: Request, res: Response) => {
+        try {
+            
+            if (req.task.project._id.toString() !== req.project._id.toString()) {
+                return res.status(400).json({ msg: 'Task does not belong to the specified project' })
+            }
+            
+            const { status } = req.body
+            req.task.status = status
+            await req.task.save()
+            res.send('Task status updated successfully')
+
+        } catch (error) {
+            res.status(500).send('Error updating task status')
         }
     }
 }

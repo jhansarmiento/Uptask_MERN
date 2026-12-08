@@ -23,7 +23,6 @@ export async function checkProjectExists(req: Request, res: Response, next: Next
         next()
     }
     catch (error) {
-        console.error(error)
         res.status(500).json({ msg: 'Server error' })
     }
 }
