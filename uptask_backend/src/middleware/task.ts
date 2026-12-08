@@ -25,3 +25,15 @@ export async function checkTaskExists(req: Request, res: Response, next: NextFun
         res.status(500).json({ error: 'Server error' })
     }
 }
+
+export async function checkTaskBelongsToProject(req: Request, res: Response, next: NextFunction) {
+    try { 
+        if (req.task.project._id.toString() !== req.project._id.toString()) {
+            return res.status(400).json({ msg: 'Task does not belong to the specified project' })
+        }
+        next()
+    }
+    catch (error) {
+        res.status(500).json({ error: 'Server error' })
+    }
+}

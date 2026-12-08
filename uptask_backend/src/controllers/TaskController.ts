@@ -5,7 +5,6 @@ export class TaskController {
 
     static createTask = async (req: Request, res: Response) => {
         try {
-
             const task = new Task(req.body)
             task.project = req.project._id
             req.project.tasks.push(task._id)
@@ -29,10 +28,6 @@ export class TaskController {
 
     static getTaskById = async (req: Request, res: Response) => {
         try {
-
-            if (req.task.project._id.toString() !== req.project._id.toString()) {
-                return res.status(400).json({ msg: 'Task does not belong to the specified project' })
-            }
             res.json(req.task)
 
         } catch (error) {
@@ -42,10 +37,6 @@ export class TaskController {
 
     static updateTask = async (req: Request, res: Response) => {
         try {
-
-            if (req.task.project._id.toString() !== req.project._id.toString()) {
-                return res.status(400).json({ msg: 'Task does not belong to the specified project' })
-            }
             req.task.name = req.body.name
             req.task.description = req.body.description
 
@@ -59,11 +50,6 @@ export class TaskController {
 
     static deleteTask = async (req: Request, res: Response) => {
         try {
-
-            if (req.task.project._id.toString() !== req.project._id.toString()) {
-                return res.status(400).json({ msg: 'Task does not belong to the specified project' })
-            }
-
             req.project.tasks = req.project.tasks.filter( task => task.toString() !== req.task._id.toString())
             await Promise.allSettled([req.task.deleteOne(), req.project.save()])
 
@@ -76,11 +62,6 @@ export class TaskController {
 
     static updateTaskStatus = async (req: Request, res: Response) => {
         try {
-            
-            if (req.task.project._id.toString() !== req.project._id.toString()) {
-                return res.status(400).json({ msg: 'Task does not belong to the specified project' })
-            }
-            
             const { status } = req.body
             req.task.status = status
             await req.task.save()

@@ -4,7 +4,7 @@ import { ProjectController } from '../controllers/ProjectController.js'
 import { TaskController } from '../controllers/TaskController.js'
 import { handleInputErrors } from '../middleware/validation.js'
 import { checkProjectExists } from '../middleware/project.js'
-import { checkTaskExists } from '../middleware/task.js'
+import { checkTaskExists, checkTaskBelongsToProject } from '../middleware/task.js'
 
 const router: Router = Router()
 
@@ -60,6 +60,7 @@ router.get('/:projectId/tasks/:taskId',
 )
 
 router.param('taskId', checkTaskExists)
+router.param('taskId', checkTaskBelongsToProject)
 
 router.put('/:projectId/tasks/:taskId',
     param('taskId').isMongoId().withMessage('Invalid task ID'),
