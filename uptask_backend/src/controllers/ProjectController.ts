@@ -38,22 +38,18 @@ export class ProjectController {
     }
 
     static updateProject = async (req: Request, res: Response) => {
-        
-        const errors = validationResult(req)
-        if (!errors.isEmpty()) {
-            return res.status(400).json({ errors: errors.array() })
-        }
-
+        const { id } = req.params
         try {
-            const { id } = req.params
-
-            const cleanData = matchedData(req, { locations: ['body'] })
-
-            const project = await Project.findByIdAndUpdate(id, cleanData, { new: true })
+            const project = await Project.findById(id)
             if(!project) {
                 const error = new Error('Project not found')
                 return res.status(404).json({ msg: error.message })
             }
+            project.projectName = req.body.projectName
+            project.clientName = req.body.clientName
+            project.projectDescription = req.body.projectDescription
+
+            await project.save()
             res.send('Project updated successfully')
         } catch (error) {
             res.status(500).send('Error updating project')
